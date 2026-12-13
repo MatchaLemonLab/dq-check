@@ -1,6 +1,8 @@
 import argparse
 
 from dq_check import __version__
+from dq_check.checks import check_missing
+from dq_check.loader import load_csv
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,8 +32,18 @@ def main() -> None:
         return
 
     if args.command == "run":
-        print(f"[dq-check] target: {args.path}")
-        print("checks are not implemented yet.")
+        
+        try:
+            df = load_csv(args.path)
+        except FileNotFoundError as e:
+            print(f"[dq-check] error: {e}")
+            raise SystemExit(1)
+
+        print(f"[dq-check] target: {args.path} ({len(df)} rows)")
+        print()
+        print("== Missing values ==")
+        for r in check_missing(df):
+            print(f"{r.column:<14} {r.missing_count:>3}  ({r.missing_rate:.1%})")
 
 
 if __name__ == "__main__":
