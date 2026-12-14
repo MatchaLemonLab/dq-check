@@ -1,7 +1,7 @@
 import argparse
 
 from dq_check import __version__
-from dq_check.checks import check_missing
+from dq_check.checks import check_duplicates, check_missing
 from dq_check.loader import load_csv
 
 
@@ -44,6 +44,20 @@ def main() -> None:
         print("== Missing values ==")
         for r in check_missing(df):
             print(f"{r.column:<14} {r.missing_count:>3}  ({r.missing_rate:.1%})")
+
+        print()
+        print("== Duplicates (all columns) ==")
+        dup = check_duplicates(df)
+        print(f"duplicated rows: {dup.duplicate_count}")
+        if dup.duplicate_rows:
+            print(f"rows (CSV line numbers): {dup.duplicate_rows}")
+
+        print()
+        print("== Duplicates (key: id) ==")
+        dup_id = check_duplicates(df, ["id"])
+        print(f"duplicated rows: {dup_id.duplicate_count}")
+        if dup_id.duplicate_rows:
+            print(f"rows (CSV line numbers): {dup_id.duplicate_rows}")
 
 
 if __name__ == "__main__":
