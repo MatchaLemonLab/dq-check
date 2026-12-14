@@ -1,0 +1,17 @@
+columns:
+  id:
+    type: integer
+    unique: true
+  name:
+    required: true
+  age:
+    type: integer
+    min: 0
+    max: 120
+  gender:
+    allowed: [M, F]
+  email:
+    required: true
+  signup_date:
+    type: date
+    format: "%Y-%m-%d"

@@ -3,6 +3,7 @@ import argparse
 from dq_check import __version__
 from dq_check.checks import check_duplicates, check_missing
 from dq_check.loader import load_csv
+from dq_check.config import ConfigError, EXIT_CONFIG_ERROR, load_rules, validate_rules_against_columns
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,14 +33,36 @@ def main() -> None:
         return
 
     if args.command == "run":
-        
+        rules = []
+        if args.config:
+            try:
+                rules = load_rules(args.config)
+            except ConfigError as e:
+                print(f"[dq-check] config error: {e}")
+                raise SystemExit(EXIT_CONFIG_ERROR)
+
+        try:
+            df = load_csv(args.path)
+        except FileNotFoundError as e:
+            print(f"[dq-check] error: {e}")
+            raise SystemExit(3)
+
+        try:
+            validate_rules_against_columns(rules, list(df.columns))
+        except ConfigError as e:
+            print(f"[dq-check] config error: {e}")
+            raise SystemExit(EXIT_CONFIG_ERROR)
+
+        print(f"[dq-check] target: {args.path} ({len(df)} rows)")
+        if args.config:
+            print(f"[dq-check] rules: {args.config} ({len(rules)} columns)")
+
         try:
             df = load_csv(args.path)
         except FileNotFoundError as e:
             print(f"[dq-check] error: {e}")
             raise SystemExit(1)
 
-        print(f"[dq-check] target: {args.path} ({len(df)} rows)")
         print()
         print("== Missing values ==")
         for r in check_missing(df):
