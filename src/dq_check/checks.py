@@ -157,4 +157,4 @@ def check_rules(df: pd.DataFrame, rules: list[ColumnRule]) -> list[Violation]:
                     )
                 )
 
-        return sorted(violations, key=lambda v: (v.row, v.column))
+    return sorted(violations, key=lambda v: (v.row, v.column))

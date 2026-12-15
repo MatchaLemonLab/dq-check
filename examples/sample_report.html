@@ -15,12 +15,12 @@
 <body>
 <h1>dq-check report</h1>
 <p>Target: examples\sample.csv (10 rows)</p>
-<p class="status">FAILED - 1 violation(s)</p>
+<p class="status">FAILED - 8 violation(s)</p>
 
 <h2>Rule violations</h2>
 <table>
 <tr><th>Line</th><th>Column</th><th>Rule</th><th>Value</th><th>Message</th></tr>
-<tr><td>9</td><td>id</td><td>unique</td><td>7</td><td>duplicate value</td></tr>
+<tr><td>5</td><td>email</td><td>required</td><td>(missing)</td><td>value is missing</td></tr><tr><td>6</td><td>age</td><td>type</td><td>abc</td><td>not an integer</td></tr><tr><td>7</td><td>signup_date</td><td>type</td><td>2024-13-45</td><td>not a date (%Y-%m-%d)</td></tr><tr><td>8</td><td>gender</td><td>allowed</td><td>X</td><td>not in [&#x27;M&#x27;, &#x27;F&#x27;]</td></tr><tr><td>9</td><td>gender</td><td>allowed</td><td>X</td><td>not in [&#x27;M&#x27;, &#x27;F&#x27;]</td></tr><tr><td>9</td><td>id</td><td>unique</td><td>7</td><td>duplicate value</td></tr><tr><td>10</td><td>email</td><td>required</td><td>(missing)</td><td>value is missing</td></tr><tr><td>11</td><td>age</td><td>min</td><td>-5</td><td>less than 0</td></tr>
 </table>
 
 <h2>Missing values</h2>

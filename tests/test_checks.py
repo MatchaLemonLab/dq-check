@@ -110,3 +110,14 @@ def test_text_value_is_not_reported_as_out_of_range():
     result = _rules_for(df, type="integer", min=0)
 
     assert [v.rule for v in result] == ["type"]
+
+def test_check_rules_covers_all_rules_and_sorts_by_row():
+    df = pd.DataFrame({"a": ["1", "x"], "b": ["Z", "M"]})
+    rules = [
+        ColumnRule(name="a", type="integer"),
+        ColumnRule(name="b", allowed=["M"]),
+    ]
+
+    result = check_rules(df, rules)
+
+    assert [(v.row, v.column) for v in result] == [(2, "b"), (3, "a")]
