@@ -1,7 +1,7 @@
 import argparse
 
 from dq_check import __version__
-from dq_check.checks import check_duplicates, check_missing
+from dq_check.checks import check_duplicates, check_missing, check_rules
 from dq_check.loader import load_csv
 from dq_check.config import ConfigError, EXIT_CONFIG_ERROR, load_rules, validate_rules_against_columns
 
@@ -81,6 +81,21 @@ def main() -> None:
         print(f"duplicated rows: {dup_id.duplicate_count}")
         if dup_id.duplicate_rows:
             print(f"rows (CSV line numbers): {dup_id.duplicate_rows}")
+
+        violations = []
+        if rules:
+            violations = check_rules(df, rules)
+            print()
+            print("== Rule violations ==")
+            if not violations:
+                print("none")
+            for v in violations:
+                shown = "(missing)" if v.value is None else repr(v.value)
+                print(f"line {v.row:>3}  {v.column:<12} {v.rule:<9} {shown}  {v.message}")
+            print(f"total violations: {len(violations)}")
+
+        if violations:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

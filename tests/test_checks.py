@@ -1,6 +1,7 @@
 import pandas as pd
 
-from dq_check.checks import check_duplicates, check_missing
+from dq_check.checks import check_duplicates, check_missing, check_rules
+from dq_check.config import ColumnRule
 
 
 def test_check_missing_counts_and_rates():
@@ -50,3 +51,62 @@ def test_check_duplicates_none():
 
     assert result.duplicate_count == 0
     assert result.duplicate_rows == []
+
+def _rules_for(df, **kwargs):
+    return check_rules(df, [ColumnRule(name="x", **kwargs)])
+
+
+def test_required_detects_missing():
+    df = pd.DataFrame({"x": ["a", None]})
+
+    result = _rules_for(df, required=True)
+
+    assert [(v.row, v.rule) for v in result] == [(3, "required")]
+
+
+def test_type_integer_detects_text():
+    df = pd.DataFrame({"x": ["1", "abc", "3"]})
+
+    result = _rules_for(df, type="integer")
+
+    assert [(v.row, v.rule, v.value) for v in result] == [(3, "type", "abc")]
+
+
+def test_type_date_detects_invalid_date():
+    df = pd.DataFrame({"x": ["2024-01-15", "2024-13-45"]})
+
+    result = _rules_for(df, type="date", format="%Y-%m-%d")
+
+    assert [(v.row, v.rule) for v in result] == [(3, "type")]
+
+
+def test_min_max_detects_out_of_range():
+    df = pd.DataFrame({"x": ["-5", "10", "200"]})
+
+    result = _rules_for(df, type="integer", min=0, max=120)
+
+    assert [(v.row, v.rule) for v in result] == [(2, "min"), (4, "max")]
+
+
+def test_allowed_detects_unknown_value():
+    df = pd.DataFrame({"x": ["M", "F", "X"]})
+
+    result = _rules_for(df, allowed=["M", "F"])
+
+    assert [(v.row, v.value) for v in result] == [(4, "X")]
+
+
+def test_unique_detects_duplicates():
+    df = pd.DataFrame({"x": ["1", "2", "2", None, None]})
+
+    result = _rules_for(df, unique=True)
+
+    assert [(v.row, v.rule) for v in result] == [(4, "unique")]
+
+
+def test_text_value_is_not_reported_as_out_of_range():
+    df = pd.DataFrame({"x": ["abc"]})
+
+    result = _rules_for(df, type="integer", min=0)
+
+    assert [v.rule for v in result] == ["type"]
