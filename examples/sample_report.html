@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dq-check report</title>
+<style>
+  body { font-family: sans-serif; margin: 2rem; color: #222; }
+  h1 { margin-bottom: 0.2rem; }
+  .status { color: #c62828; font-weight: bold; font-size: 1.2rem; }
+  table { border-collapse: collapse; margin: 0.5rem 0 1.5rem; }
+  th, td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+  th { background: #f3f3f3; }
+</style>
+</head>
+<body>
+<h1>dq-check report</h1>
+<p>Target: examples\sample.csv (10 rows)</p>
+<p class="status">FAILED - 1 violation(s)</p>
+
+<h2>Rule violations</h2>
+<table>
+<tr><th>Line</th><th>Column</th><th>Rule</th><th>Value</th><th>Message</th></tr>
+<tr><td>9</td><td>id</td><td>unique</td><td>7</td><td>duplicate value</td></tr>
+</table>
+
+<h2>Missing values</h2>
+<table>
+<tr><th>Column</th><th>Count</th><th>Rate</th></tr>
+<tr><td>id</td><td>0</td><td>0.0%</td></tr><tr><td>name</td><td>0</td><td>0.0%</td></tr><tr><td>age</td><td>1</td><td>10.0%</td></tr><tr><td>gender</td><td>0</td><td>0.0%</td></tr><tr><td>email</td><td>2</td><td>20.0%</td></tr><tr><td>signup_date</td><td>0</td><td>0.0%</td></tr>
+</table>
+
+<h2>Duplicates</h2>
+<p>Key: id, name, age, gender, email, signup_date /
+duplicated rows: 1
+(lines: [9])</p>
+</body>
+</html>

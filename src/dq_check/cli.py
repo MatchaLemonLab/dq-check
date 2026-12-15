@@ -4,6 +4,7 @@ from dq_check import __version__
 from dq_check.checks import check_duplicates, check_missing, check_rules
 from dq_check.loader import load_csv
 from dq_check.config import ConfigError, EXIT_CONFIG_ERROR, load_rules, validate_rules_against_columns
+from dq_check.report import build_summary, write_html, write_json
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -94,6 +95,27 @@ def main() -> None:
                 print(f"line {v.row:>3}  {v.column:<12} {v.rule:<9} {shown}  {v.message}")
             print(f"total violations: {len(violations)}")
 
+        if args.output:
+            summary = build_summary(
+                args.path,
+                len(df),
+                check_missing(df),
+                check_duplicates(df),
+                violations,
+            )
+            try:
+                if args.output.lower().endswith(".json"):
+                    write_json(summary, args.output)
+                elif args.output.lower().endswith((".html", ".htm")):
+                    write_html(summary, args.output)
+                else:
+                    print("[dq-check] error: --output must end with .html or .json")
+                    raise SystemExit(2)
+            except OSError as e:
+                print(f"[dq-check] error: cannot write report: {e}")
+                raise SystemExit(3)
+            print(f"[dq-check] report written: {args.output}")
+        
         if violations:
             raise SystemExit(1)
 
